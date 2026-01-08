@@ -15,37 +15,26 @@ uniform int nb_steps;          // number of steps (for multisteps effects)
 uniform float random_amount;
 //----------------------------------------------------------------------------------------------------------------------
 
-// These are required objects for the shader to work.
-// You don't need to change anything here, unless you know what you are doing
+// Samplers: these define how the texture pixels are interpolated when you sample them.
+// Two samplers are defined by default: textureSampler and pointSampler.
+// You can adapt or remove them if you like
+// Valid "Filter" values: Point, Linear, Trilinear
+// Valid wrap modes (for AddressU and V): Clamp, Repeat, Mirror, MirrorOnce
 sampler_state textureSampler {
     Filter    = Linear;
+    AddressU  = Mirror;
+    AddressV  = Mirror;
+};
+sampler_state pointSampler {
+    Filter    = Point;
     AddressU  = Clamp;
     AddressV  = Clamp;
 };
-
-struct VertData {
-    float2 uv  : TEXCOORD0;
-    float4 pos : POSITION;
-};
-
-struct FragData {
-    float2 uv  : TEXCOORD0;
-};
-
-VertData VSDefault(VertData v_in)
-{
-    VertData vert_out;
-    vert_out.uv  = v_in.uv;
-    vert_out.pos = mul(float4(v_in.pos.xyz, 1.0), ViewProj);
-    return vert_out;
-}
 //----------------------------------------------------------------------------------------------------------------------
-
-//Here goes your implementation !
 
 float4 EffectLinear(float2 uv)
 {
-    // -----> YOUR CODE GOES HERE <-----
+    // -----> THE CODE OF THE EFFECT GOES HERE <-----
 
     // Here is a basic example that will progressively show the next scene from right to left :
     if (uv[0] < 1-time) {
@@ -57,7 +46,17 @@ float4 EffectLinear(float2 uv)
 }
 //----------------------------------------------------------------------------------------------------------------------
 
+// These are required objects and functions for the shader to work in OBS.
 // You probably don't want to change anything from this point.
+
+struct FragData {
+    float2 uv  : TEXCOORD0;
+};
+
+struct VertData {
+    float2 uv  : TEXCOORD0;
+    float4 pos : POSITION;
+};
 
 float4 PSEffect(FragData f_in) : TARGET
 {
@@ -72,6 +71,14 @@ float4 PSEffectLinear(FragData f_in) : TARGET
 {
     float4 rgba = EffectLinear(f_in.uv);
     return rgba;
+}
+
+VertData VSDefault(VertData v_in)
+{
+    VertData vert_out;
+    vert_out.uv  = v_in.uv;
+    vert_out.pos = mul(float4(v_in.pos.xyz, 1.0), ViewProj);
+    return vert_out;
 }
 
 technique Draw
